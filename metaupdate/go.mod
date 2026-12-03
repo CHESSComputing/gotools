@@ -3,7 +3,7 @@ module github.com/CHESSComputing/gotools/metaupdate
 go 1.27.4
 
 require (
-	github.com/CHESSComputing/golib v1.3.7
+	github.com/CHESSComputing/golib v1.3.8
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 )
 
@@ -13,7 +13,7 @@ require (
 	github.com/klauspost/compress v1.20.5 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/sagikazarmark/locafero v0.12.0 // indirect
-	github.com/spf13/afero v1.15.0 // indirect
+	github.com/spf13/afero v1.16.1 // indirect
 	github.com/spf13/cast v1.10.0 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/spf13/viper v1.21.0 // indirect

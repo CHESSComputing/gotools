@@ -3,9 +3,9 @@ module github.com/CHESSComputing/gotools/foxden
 go 1.27.4
 
 require (
-	github.com/CHESSComputing/DataBookkeeping v0.4.0
-	github.com/CHESSComputing/golib v1.3.7
-	github.com/golang-jwt/jwt/v5 v5.3.1
+	github.com/CHESSComputing/DataBookkeeping v0.4.1
+	github.com/CHESSComputing/golib v1.3.8
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/materials-commons/gomcapi v0.0.7
 	github.com/materials-commons/hydra v1.0.1
 	github.com/spf13/cobra v1.10.2
@@ -59,10 +59,10 @@ require (
 	github.com/pascaldekloe/jwt v1.12.0 // indirect
 	github.com/pelletier/go-toml/v2 v2.4.3 // indirect
 	github.com/quic-go/qpack v0.6.0 // indirect
-	github.com/quic-go/quic-go v0.65.0 // indirect
+	github.com/quic-go/quic-go v0.66.0 // indirect
 	github.com/rs/xid v1.6.0 // indirect
 	github.com/sagikazarmark/locafero v0.12.0 // indirect
-	github.com/spf13/afero v1.15.0 // indirect
+	github.com/spf13/afero v1.16.1 // indirect
 	github.com/spf13/cast v1.10.0 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/spf13/viper v1.21.0 // indirect
