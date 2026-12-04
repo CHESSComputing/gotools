@@ -2,7 +2,7 @@ module github.com/CHESSComputing/gotools/userinfo
 
 go 1.27.4
 
-require github.com/CHESSComputing/golib v1.3.8
+require github.com/CHESSComputing/golib v1.3.9
 
 require (
 	github.com/Azure/go-ntlmssp v0.1.1 // indirect

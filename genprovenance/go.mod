@@ -5,7 +5,7 @@ go 1.27.4
 require github.com/CHESSComputing/DataBookkeeping v0.4.1
 
 require (
-	github.com/CHESSComputing/golib v1.3.8 // indirect
+	github.com/CHESSComputing/golib v1.3.9 // indirect
 	github.com/fsnotify/fsnotify v1.10.1 // indirect
 	github.com/gabriel-vasile/mimetype v1.4.16 // indirect
 	github.com/go-playground/locales v0.14.2 // indirect

@@ -3,7 +3,7 @@ module github.com/CHESSComputing/gotools/metaupdate
 go 1.27.4
 
 require (
-	github.com/CHESSComputing/golib v1.3.8
+	github.com/CHESSComputing/golib v1.3.9
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 )
 

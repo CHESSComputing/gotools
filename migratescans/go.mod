@@ -3,7 +3,7 @@ module github.com/CHESSComputing/gotools/migratescans
 go 1.27.4
 
 require (
-	github.com/CHESSComputing/golib v1.3.8
+	github.com/CHESSComputing/golib v1.3.9
 	go.mongodb.org/mongo-driver/v2 v2.10.1
 )
 
@@ -36,7 +36,7 @@ require (
 	golang.org/x/sync v0.25.0 // indirect
 	golang.org/x/sys v0.50.0 // indirect
 	golang.org/x/text v0.44.0 // indirect
-	modernc.org/libc v1.82.14 // indirect
+	modernc.org/libc v1.83.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.13.1 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
