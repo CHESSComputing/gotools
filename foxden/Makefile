@@ -8,6 +8,9 @@ TAG := $(shell git tag --sort=-v:refname 2>/dev/null | head -n 1 | sed -e 's,^v,
 # value substituted for {{VERSION}} in main.go (unchanged when there is no tag)
 VER := $(if $(TAG),$(TAG),{{VERSION}})
 
+GIT_COMMIT := $(shell git rev-parse --short HEAD 2>/dev/null)
+COMMIT := $(if $(GIT_COMMIT),$(GIT_COMMIT),{{COMMIT}})
+
 HOSTOS   := $(shell go env GOOS)
 HOSTARCH := $(shell go env GOARCH)
 
@@ -43,10 +46,10 @@ gorelease:
 define xbuild
 	@echo "==> building $(3) for $(1)/$(2) architecture"
 	@rm -f $(3)
-	@cp main.go main.go.orig; \
-	sed -e "s,{{VERSION}},$(VER),g" main.go.orig > main.go; \
+	@cp cmd/version.go cmd/version.go.orig; \
+	sed -e "s,{{VERSION}},$(VER),g" -e "s,{{COMMIT}},${COMMIT},g" cmd/version.go.orig > cmd/version.go; \
 	$(4) GOOS=$(1) GOARCH=$(2) go build $(5) $(flags) -o $(3); rc=$$?; \
-	mv main.go.orig main.go; \
+	mv cmd/version.go.orig cmd/version.go; \
 	exit $$rc
 endef
 
