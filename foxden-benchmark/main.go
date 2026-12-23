@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"math"
@@ -13,6 +14,7 @@ import (
 	"os/exec"
 	"runtime"
 	"sort"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -67,6 +69,15 @@ func main() {
 		os.Exit(2)
 	}
 
+	if total < 0 {
+		fmt.Fprintf(os.Stderr, "Error: -n must be 0 or greater, got %d\n", total)
+		os.Exit(2)
+	}
+	if concurrency < 1 {
+		fmt.Fprintf(os.Stderr, "Error: -c must be 1 or greater, got %d\n", concurrency)
+		os.Exit(2)
+	}
+
 	// Read and parse JSON
 	baseBytes, err := os.ReadFile(filePath)
 	if err != nil {
@@ -104,7 +115,6 @@ func main() {
 
 	var succCount, failCount int64
 	var counter uint64
-	randSrc := rand.New(rand.NewSource(time.Now().UnixNano()))
 
 	for i := 1; i <= total; i++ {
 		wg.Add(1)
@@ -115,7 +125,7 @@ func main() {
 
 			// Create unique did
 			c := atomic.AddUint64(&counter, 1)
-			newDid := fmt.Sprintf("%s-%d-%d-%04d", didBase, time.Now().UnixNano(), c, randSrc.Intn(10000))
+			newDid := fmt.Sprintf("%s-%d-%d-%04d", didBase, time.Now().UnixNano(), c, rand.Intn(10000))
 
 			// Prepare JSON payload
 			m := make(map[string]interface{}, len(base))
@@ -147,15 +157,19 @@ func main() {
 				opts = append(opts, "-")
 			}
 			cmd := exec.CommandContext(ctx, foxdenTool, opts...)
-			if i == 1 {
+			if idx == 1 {
 				fmt.Println("execute:", cmd)
 			}
 			cmd.Stdin = bytes.NewReader(body)
+			var stderr bytes.Buffer
+			cmd.Stderr = &stderr
+			// do not wait forever on child processes which keep stderr open
+			cmd.WaitDelay = time.Second
 
 			if dryRun {
-				resultsMu.Lock()
-				results = append(results, result{ElapsedMs: 0, ExitCode: 0, Did: newDid, Index: idx})
-				resultsMu.Unlock()
+				if !quiet {
+					fmt.Printf("[%d] DRY-RUN did=%s\n", idx, newDid)
+				}
 				return
 			}
 
@@ -166,11 +180,16 @@ func main() {
 
 			exitCode := 0
 			if err != nil {
-				if ee, ok := err.(*exec.ExitError); ok {
-					exitCode = ee.ExitCode()
-				} else if err == context.DeadlineExceeded {
+				var ee *exec.ExitError
+				switch {
+				case errors.Is(ctx.Err(), context.DeadlineExceeded):
 					exitCode = 124
-				} else {
+				case errors.As(err, &ee):
+					exitCode = ee.ExitCode()
+				case errors.Is(err, exec.ErrWaitDelay):
+					// foxden itself succeeded, a child process kept stderr open
+					exitCode = 0
+				default:
 					exitCode = 1
 				}
 			}
@@ -183,7 +202,8 @@ func main() {
 			} else {
 				atomic.AddInt64(&failCount, 1)
 				if !quiet {
-					fmt.Fprintf(os.Stderr, "[%d] FAIL did=%s code=%d time=%.2fms\n", idx, newDid, exitCode, ms)
+					fmt.Fprintf(os.Stderr, "[%d] FAIL did=%s code=%d time=%.2fms error=%s\n",
+						idx, newDid, exitCode, ms, errorMessage(stderr.String(), err))
 				}
 			}
 
@@ -195,7 +215,25 @@ func main() {
 
 	wg.Wait()
 
+	if dryRun {
+		fmt.Printf("\nDry run: %d payloads prepared, foxden was not executed.\n", total)
+		return
+	}
+
 	printStats(results, succCount, failCount, total)
+}
+
+// errorMessage returns foxden stderr output, or the Go error if stderr is empty
+func errorMessage(stderr string, err error) string {
+	msg := strings.TrimSpace(stderr)
+	if msg == "" {
+		return err.Error()
+	}
+	const limit = 500
+	if len(msg) > limit {
+		msg = "..." + msg[len(msg)-limit:]
+	}
+	return strings.ReplaceAll(msg, "\n", " | ")
 }
 
 func printStats(results []result, succCount, failCount int64, total int) {
