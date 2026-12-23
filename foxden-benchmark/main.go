@@ -123,6 +123,12 @@ func main() {
 				m[k] = v
 			}
 			m["did"] = newDid
+
+			// rewrite date timestamp
+			if _, ok := m["date"]; ok {
+				m["date"] = time.Now().Unix()
+			}
+
 			body, _ := json.Marshal(m)
 
 			// Build command
