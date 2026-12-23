@@ -16,17 +16,7 @@ The tool uses only the Go standard library.
 ## Build
 
 ```bash
-go build -o foxden-benchmark foxden_injector.go
-```
-
-The `-version` output contains the placeholders `{{VERSION}}` and `{{COMMIT}}`. To fill them in without changing your source file:
-
-```bash
-sed -e "s/{{VERSION}}/$(git describe --tags --always)/" \
-    -e "s/{{COMMIT}}/$(git rev-parse --short HEAD)/" \
-    foxden_injector.go > foxden_build.go
-go build -o foxden-benchmark foxden_build.go
-rm foxden_build.go
+make
 ```
 
 ## Quick start
@@ -43,8 +33,8 @@ Create a base record, `meta.json`. It must be a JSON object with a string `did` 
 Try a dry run first, then run a small real test:
 
 ```bash
-./foxden-benchmark -file meta.json -foxden ./foxden -n 5 -dry-run
-./foxden-benchmark -file meta.json -foxden ./foxden -n 100 -c 10
+./foxden-benchmark -file meta.json -foxden /path/foxden -n 5 -dry-run
+./foxden-benchmark -file meta.json -foxden /path/foxden -n 100 -c 10
 ```
 
 ## Options
@@ -69,13 +59,13 @@ Higher load with a custom configuration:
 
 ```bash
 ./foxden-benchmark -file meta.json -foxden /usr/local/bin/foxden \
-    -foxden-cfg ./foxden.yaml -n 1000 -c 50 -quiet
+    -foxden-cfg /path/foxden.yaml -n 1000 -c 50 -quiet
 ```
 
 Benchmark another service:
 
 ```bash
-./foxden-benchmark -file prov.json -foxden ./foxden -foxden-srv prov -n 200 -c 20
+./foxden-benchmark -file prov.json -foxden /path/foxden -foxden-srv prov -n 200 -c 20
 ```
 
 ## How it works
